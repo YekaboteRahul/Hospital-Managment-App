@@ -1,0 +1,6 @@
+{
+  "name": "Verdant Care Hospital & Medical Center",
+  "description": "Comprehensive healthcare platform featuring clinical departments, specialist doctors directory, real-time appointment booking, patient health portal, and clinical administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

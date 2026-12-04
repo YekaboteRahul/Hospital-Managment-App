@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Patient or staff user profile record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["patient", "admin"] },
+        "phone": { "type": "string", "maxLength": 30 },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "allergies": { "type": "string", "maxLength": 500 },
+        "emergencyContact": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Whitelisted administrator record",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Medical physician profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "qualifications": { "type": "string", "maxLength": 150 },
+        "experienceYears": { "type": "integer" },
+        "consultationFee": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "availableDays": { "type": "string", "maxLength": 100 },
+        "availableHours": { "type": "string", "maxLength": 100 },
+        "image": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "department", "specialty", "qualifications", "isActive"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Hospital clinical department",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "headOfDept": { "type": "string", "maxLength": 100 },
+        "phoneExtension": { "type": "string", "maxLength": 20 },
+        "bedCapacity": { "type": "integer" },
+        "services": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "name", "description"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient clinical consultation appointment booking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "patientEmail": { "type": "string", "format": "email", "maxLength": 150 },
+        "patientPhone": { "type": "string", "maxLength": 30 },
+        "patientAge": { "type": "integer" },
+        "patientGender": { "type": "string", "maxLength": 20 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "doctorDepartment": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 30 },
+        "type": { "type": "string", "enum": ["in-person", "video"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["confirmed", "completed", "cancelled", "rescheduled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "patientName", "patientEmail", "doctorId", "doctorName", "date", "timeSlot", "status"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "PII-free calendar slot lock preventing double-booking",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 30 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["confirmed", "rescheduled"] }
+      },
+      "required": ["doctorId", "date", "timeSlot", "appointmentId", "status"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Patient medical lab result or clinical report",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 20 },
+        "fileUrl": { "type": "string", "maxLength": 2000 },
+        "fileName": { "type": "string", "maxLength": 150 },
+        "fileSize": { "type": "string", "maxLength": 30 },
+        "findingsSummary": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Normal", "Follow-up Required", "Critical"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "title", "category", "date", "fileName", "status"]
+    },
+    "VitalReading": {
+      "title": "VitalReading",
+      "description": "Patient-logged physiological vital signs measurement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "recordedDate": { "type": "string", "maxLength": 20 },
+        "systolic": { "type": "integer" },
+        "diastolic": { "type": "integer" },
+        "heartRate": { "type": "integer" },
+        "glucose": { "type": "integer" },
+        "weightKg": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "recordedDate", "systolic", "diastolic", "heartRate"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user patient accounts"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Designated hospital administrators"
+    },
+    "/doctors/{doctorId}": {
+      "schema": "Doctor",
+      "description": "Hospital medical doctor directory"
+    },
+    "/departments/{deptId}": {
+      "schema": "Department",
+      "description": "Clinical hospital departments"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Patient appointments"
+    },
+    "/bookedSlots/{slotId}": {
+      "schema": "BookedSlot",
+      "description": "PII-free booked slot calendar locks"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Medical laboratory and diagnostic reports"
+    },
+    "/vitals/{vitalId}": {
+      "schema": "VitalReading",
+      "description": "Patient physiological vital sign measurements"
+    }
+  }
+}

@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'rahulyekabote@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidId(userId)
+        && request.resource.data.id == userId
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin())
+        && request.resource.data.id == userId;
+      allow delete: if isAdmin();
+    }
+
+    // Admins whitelist
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Hospital Doctors Directory
+    match /doctors/{doctorId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Hospital Departments
+    match /departments/{deptId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Appointments
+    match /appointments/{appointmentId} {
+      allow get: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(appointmentId)
+        && request.resource.data.patientId == request.auth.uid
+        && request.resource.data.patientEmail == request.auth.token.email;
+      allow update: if isSignedIn() && (
+        (resource.data.patientId == request.auth.uid && request.resource.data.patientId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // PII-free booked slots for live doctor calendar availability
+    match /bookedSlots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.doctorId is string;
+      allow create: if isSignedIn() && isValidId(slotId)
+        && request.resource.data.doctorId is string
+        && request.resource.data.doctorId.size() <= 128
+        && request.resource.data.date is string
+        && request.resource.data.date.size() <= 20
+        && request.resource.data.timeSlot is string
+        && request.resource.data.timeSlot.size() <= 30
+        && request.resource.data.appointmentId is string
+        && isValidId(request.resource.data.appointmentId)
+        && getAfter(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId)).data.patientId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(slotId) && (
+        isAdmin() ||
+        get(/databases/$(database)/documents/appointments/$(resource.data.appointmentId)).data.patientId == request.auth.uid
+      );
+      allow delete: if isSignedIn() && isValidId(slotId) && (
+        isAdmin() ||
+        get(/databases/$(database)/documents/appointments/$(resource.data.appointmentId)).data.patientId == request.auth.uid
+      );
+    }
+
+    // Medical Diagnostic & Lab Reports
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(reportId)
+        && request.resource.data.patientId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        (resource.data.patientId == request.auth.uid && request.resource.data.patientId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow delete: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+    }
+
+    // Patient Vital Signs Readings
+    match /vitals/{vitalId} {
+      allow get: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(vitalId)
+        && request.resource.data.patientId == request.auth.uid
+        && request.resource.data.recordedDate is string
+        && request.resource.data.recordedDate.size() <= 20
+        && request.resource.data.systolic is number
+        && request.resource.data.diastolic is number
+        && request.resource.data.heartRate is number;
+      allow update: if isSignedIn() && (
+        (resource.data.patientId == request.auth.uid && request.resource.data.patientId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow delete: if isSignedIn() && (resource.data.patientId == request.auth.uid || isAdmin());
+    }
+
+    // Connection testing
+    match /test/{docId} {
+      allow read: if true;
+    }
+  }
+}
